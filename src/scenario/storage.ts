@@ -1,20 +1,36 @@
-import { createInitialScenario } from './model';
 import { parseScenarioFile } from './serialization';
-import type { Scenario } from './types';
+import type { Workspace } from './types';
+import { createWorkspace, parseWorkspaceFile, serializeWorkspace } from './workspace';
 
-export const STORAGE_KEY = 'flow';
+/** All scenarios, see {@link WorkspaceFile}. */
+export const WORKSPACE_KEY = 'scenarios';
+/** A single scenario, as saved before there were several. Read once, then replaced. */
+export const LEGACY_SCENARIO_KEY = 'flow';
 
-/** The saved scenario, or a fresh one if nothing (valid) was saved. */
-export const loadScenario = (): Scenario => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
-    return createInitialScenario();
+/** The saved scenarios, or one fresh scenario if nothing (valid) was saved. */
+export const loadWorkspace = (): Workspace => {
+  const saved = localStorage.getItem(WORKSPACE_KEY);
+  if (saved) {
+    try {
+      return parseWorkspaceFile(saved);
+    } catch (e) {
+      console.warn('Discarding unreadable saved scenarios', e);
+      localStorage.removeItem(WORKSPACE_KEY);
+    }
   }
-  try {
-    return parseScenarioFile(saved);
-  } catch (e) {
-    console.warn('Discarding unreadable saved flow', e);
-    localStorage.removeItem(STORAGE_KEY);
-    return createInitialScenario();
+  const legacy = localStorage.getItem(LEGACY_SCENARIO_KEY);
+  if (legacy) {
+    try {
+      return createWorkspace(parseScenarioFile(legacy));
+    } catch (e) {
+      console.warn('Discarding unreadable saved flow', e);
+      localStorage.removeItem(LEGACY_SCENARIO_KEY);
+    }
   }
+  return createWorkspace();
+};
+
+export const saveWorkspace = (workspace: Workspace) => {
+  localStorage.setItem(WORKSPACE_KEY, serializeWorkspace(workspace));
+  localStorage.removeItem(LEGACY_SCENARIO_KEY);
 };

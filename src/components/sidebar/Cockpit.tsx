@@ -8,7 +8,8 @@ import { type ChangeEvent, type ComponentType, type MouseEventHandler } from 're
 
 export type CockpitProps = {
   reset: () => void;
-  setFlowByJson: (data: string) => void;
+  /** Called with the content and the name of an uploaded file. */
+  setFlowByJson: (data: string, fileName: string) => void;
   save?: () => void;
   download?: () => void;
 };
@@ -23,7 +24,7 @@ export default function Cockpit({ reset, setFlowByJson, save, download }: Cockpi
     }
 
     try {
-      setFlowByJson(await file.text());
+      setFlowByJson(await file.text(), file.name);
     } finally {
       // Reset so that selecting the same file again triggers onChange.
       input.value = '';

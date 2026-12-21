@@ -8,7 +8,7 @@ import { getLayoutedElements } from './autoLayout';
 export interface GraphActions {
   /** Positions and handles as currently drawn. */
   getLayout: () => GraphLayout;
-  /** Draws the given scenario instead of the current graph. */
+  /** Draws the given scenario instead of the current graph and fits the view. */
   replaceGraph: (scenario: Scenario) => void;
   /** Arranges all nodes automatically and fits the view. */
   autoArrange: () => void;
@@ -28,6 +28,7 @@ export function useGraphActions(): GraphActions {
         const graph = buildGraph(scenario);
         setNodes(graph.nodes);
         setEdges(graph.edges);
+        window.requestAnimationFrame(() => fitView({ padding: 0.1 }));
       },
       autoArrange: () => {
         setNodes((nds) => getLayoutedElements(nds, getEdges()));

@@ -70,3 +70,28 @@ export interface ConfigIssue {
 
 /** Validation issues by node or edge id. */
 export type Issues = Record<string, ConfigIssue[]>;
+
+/** One named scenario of the workspace. */
+export interface ScenarioEntry {
+  id: string;
+  name: string;
+  scenario: Scenario;
+  /** Validation issues of the last submission. Not saved. */
+  issues: Issues;
+}
+
+/** All scenarios the user works on, and the one shown in the editor. */
+export interface Workspace {
+  scenarios: ScenarioEntry[];
+  activeId: string;
+}
+
+export const WORKSPACE_FORMAT = 'assume-gui/workspace';
+
+/** What is stored in `localStorage`: every scenario, without issues. */
+export interface WorkspaceFile {
+  format: typeof WORKSPACE_FORMAT;
+  version: 1;
+  activeId: string;
+  scenarios: ({ id: string; name: string } & Scenario)[];
+}
