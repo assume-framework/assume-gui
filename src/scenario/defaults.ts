@@ -23,6 +23,8 @@ export function initialWorld(): ConfigData {
     save_frequency: '',
     simulation_id: '',
     frequency: '',
+    forecast_price: '',
+    forecast_residual_load: '',
   };
 }
 

@@ -1,5 +1,4 @@
 import type { Dispatch, SetStateAction } from 'react';
-import UploadButton from '../inputs/UploadButton';
 import Cockpit from './Cockpit';
 import { useGraphActions } from '../graph/useGraphActions';
 import { useScenario } from '../../scenario/context';
@@ -7,7 +6,7 @@ import { createInitialScenario } from '../../scenario/model';
 import { parseScenarioFile, serializeScenario } from '../../scenario/serialization';
 import { STORAGE_KEY } from '../../scenario/storage';
 import type { AlertState } from '../types';
-import type { Forecast, Scenario } from '../../scenario/types';
+import type { Scenario } from '../../scenario/types';
 
 export type GlobalSidebarProps = {
   setAlert: Dispatch<SetStateAction<AlertState>>;
@@ -17,11 +16,6 @@ export type GlobalSidebarProps = {
 export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSidebarProps) {
   const { config, actions } = useScenario();
   const graph = useGraphActions();
-  const forecast = config.forecasts;
-
-  const setDocumentID = (type: keyof Forecast) => (value: string | null) => {
-    actions.updateForecast(type, value);
-  };
 
   const applyScenario = (scenario: Scenario) => {
     actions.replaceConfig(scenario.config);
@@ -70,23 +64,6 @@ export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSideba
 
   return (
     <div className="flex min-h-full flex-col">
-      <div className="px-8 pt-6 pb-8 mb-4">
-        <p>Forecasts</p>
-        <div className="my-4">
-          <UploadButton
-            name={'Price'}
-            uploaded={!!forecast.price}
-            setDocumentID={setDocumentID('price')}
-          />
-        </div>
-        <div className="my-4">
-          <UploadButton
-            name={'Residual load'}
-            uploaded={!!forecast.residual_load}
-            setDocumentID={setDocumentID('residual_load')}
-          />
-        </div>
-      </div>
       <div className="mt-auto border-t border-gray-300 px-8 py-4">
         <Cockpit reset={reset} save={save} download={download} setFlowByJson={setFlowByJson} />
       </div>

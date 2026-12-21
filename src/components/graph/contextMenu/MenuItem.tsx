@@ -1,4 +1,9 @@
-import { ListItemIcon, ListItemText, MenuItem as Item, type MenuItemProps as ItemProps } from '@mui/material';
+import {
+  ListItemIcon,
+  ListItemText,
+  MenuItem as Item,
+  type MenuItemProps as ItemProps,
+} from '@mui/material';
 import type { ReactNode } from 'react';
 
 interface MenuItemProps extends Omit<ItemProps, 'children'> {

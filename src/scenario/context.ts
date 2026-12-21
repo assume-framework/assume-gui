@@ -6,13 +6,12 @@ import {
   removeFromConfig,
   updateConfigData,
 } from './model';
-import type { ConfigData, ConfigEdge, ConfigNode, Forecast, Issues, ScenarioConfig } from './types';
+import type { ConfigData, ConfigEdge, ConfigNode, Issues, ScenarioConfig } from './types';
 
 /** Everything that changes the scenario. The functions are what components may call. */
 export interface ScenarioActions {
   /** Sets the parameters of one node or edge and drops the issues that this fixes. */
   updateValue: (id: string, data: ConfigData, isEdge: boolean) => void;
-  updateForecast: (type: keyof Forecast, value: string | null) => void;
   addNode: (node: ConfigNode) => void;
   /** Adds an edge, unless it exists already. */
   addEdge: (edge: ConfigEdge) => void;
@@ -78,11 +77,6 @@ export function useScenarioState(initial: ScenarioConfig): ScenarioContextValue 
             issues: clearChangedIssues(issues, id, before, data),
           };
         }),
-      updateForecast: (type, value) =>
-        setState((s) => ({
-          ...s,
-          config: { ...s.config, forecasts: { ...s.config.forecasts, [type]: value } },
-        })),
       addNode: (node) => setState((s) => ({ ...s, config: addConfigNode(s.config, node) })),
       addEdge: (edge) =>
         setState((s) =>

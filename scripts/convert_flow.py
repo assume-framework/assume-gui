@@ -24,11 +24,7 @@ def clean_data(data) -> dict:
     items = data.items() if isinstance(data, dict) else []
     return {
         "name": "",
-        **{
-            k: v
-            for k, v in items
-            if isinstance(v, str) and k not in UI_ONLY_FIELDS
-        },
+        **{k: v for k, v in items if isinstance(v, str) and k not in UI_ONLY_FIELDS},
     }
 
 
@@ -84,17 +80,19 @@ def convert(flow) -> dict:
             else None,
         }
 
+    # the global forecasts are stored in the world node
     old_forecasts = flow.get("forecasts")
     old_forecasts = old_forecasts if isinstance(old_forecasts, dict) else {}
-    forecasts = {
-        key: old_forecasts[key] if isinstance(old_forecasts.get(key), str) else None
-        for key in ("price", "residual_load")
-    }
+    for key in ("price", "residual_load"):
+        value = old_forecasts.get(key)
+        nodes["world"]["data"][f"forecast_{key}"] = (
+            value if isinstance(value, str) else ""
+        )
 
     return {
         "format": "assume-gui/scenario",
         "version": 1,
-        "config": {"nodes": nodes, "edges": edges, "forecasts": forecasts},
+        "config": {"nodes": nodes, "edges": edges},
         "layout": layout,
     }
 

@@ -23,15 +23,6 @@ def tmp_path(file_id: str) -> Path:
     return TMP_DIR / f"{file_id}.csv"
 
 
-def load_forecasts(forecasts: dict):
-    loaded = {}
-    for type, value in forecasts.items():
-        if value is None:
-            continue
-        loaded[type] = read_df(value)
-    return loaded
-
-
 def read_df(file_id: str) -> pd.Series | pd.DataFrame:
     if not is_uuid(file_id):
         raise ValidationError(message=f"unexpected id {file_id}")

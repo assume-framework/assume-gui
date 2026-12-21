@@ -6,7 +6,7 @@ from assume.common.exceptions import ValidationError
 from assume.common.market_objects import OnlyHours
 from assume.common.utils import load_index_file
 
-from backend.utils import is_uuid, load_forecasts, read_series, tmp_path
+from backend.utils import is_uuid, read_df, read_series, tmp_path
 
 
 class EdgeType(Enum):
@@ -153,8 +153,8 @@ class Config:
         self.nodes = nodes
         self.edges = edges
         self.edge_targets = targets
-        self.forecasts = load_forecasts(data.get("forecasts", {}))
         self.start, self.end, self.index = self._simulation_time()
+        self.forecasts = self._global_forecasts()
 
     def _simulation_time(self) -> tuple[pd.Timestamp, pd.Timestamp, pd.DatetimeIndex]:
         world_cfg = self.get_node("world")
@@ -166,6 +166,23 @@ class Config:
             end,
             pd.date_range(start=start, end=end, freq=frq),
         )
+
+    def _global_forecasts(self) -> dict:
+        """Price and residual load forecasts, uploaded as files in the world node."""
+        world_id = self.world_id()
+        world_data = self.nodes[world_id]["data"]
+        forecasts = {}
+        for kind in ("price", "residual_load"):
+            field = f"forecast_{kind}"
+            file_id = world_data.get(field) or None
+            if file_id is None:
+                continue
+            if not is_uuid(file_id):
+                raise ValidationError(
+                    message=f"unexpected file id {file_id}", id=world_id, field=field
+                )
+            forecasts[kind] = read_df(file_id)
+        return forecasts
 
     def get_node(self, unit_id: str) -> NodeConfig:
         return NodeConfig(self.nodes[unit_id])

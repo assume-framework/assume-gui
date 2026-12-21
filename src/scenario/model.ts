@@ -27,7 +27,6 @@ export function createInitialScenario(): Scenario {
     config: {
       nodes: { [WORLD_ID]: { id: WORLD_ID, type: 'world', data: initialWorld() } },
       edges: {},
-      forecasts: { price: null, residual_load: null },
     },
     layout: { nodes: { [WORLD_ID]: { x: 300, y: 0 } }, edges: {} },
   };
@@ -98,7 +97,6 @@ export function toRequestPayload(config: ScenarioConfig) {
   return {
     nodes: Object.values(config.nodes).map(({ id, type, data }) => ({ id, type, data })),
     edges: Object.values(config.edges).map(({ id, type, data }) => ({ id, type, data })),
-    forecasts: config.forecasts,
   };
 }
 

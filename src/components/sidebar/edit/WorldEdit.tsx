@@ -1,5 +1,7 @@
 import { handleChange } from '../../inputs/handleChange';
 import Input from '../../inputs/Input';
+import Modal from '../../inputs/Modal';
+import UploadButton from '../../inputs/UploadButton';
 import type { EditComponentArgs } from '../NodeEditSidebar';
 
 export default function WorldEdit({
@@ -51,6 +53,30 @@ export default function WorldEdit({
         tooltip="Simulation frequency - must be interpretable by Pandas. E.g '24h'"
         errorMessage={getErrorMessage('frequency')}
       />
+      <Modal name="Forecast settings">
+        <div className="my-2">
+          <UploadButton
+            name="Price"
+            tooltip="Market price forecast used by all units. Without one, a constant price of 50 is assumed."
+            uploaded={!!data.forecast_price}
+            setDocumentID={onChange('forecast_price')}
+          />
+          {getErrorMessage('forecast_price') && (
+            <div className="text-red-500">{getErrorMessage('forecast_price')}</div>
+          )}
+        </div>
+        <div className="my-2">
+          <UploadButton
+            name="Residual load"
+            tooltip="Residual load forecast used by all units."
+            uploaded={!!data.forecast_residual_load}
+            setDocumentID={onChange('forecast_residual_load')}
+          />
+          {getErrorMessage('forecast_residual_load') && (
+            <div className="text-red-500">{getErrorMessage('forecast_residual_load')}</div>
+          )}
+        </div>
+      </Modal>
     </>
   );
 }

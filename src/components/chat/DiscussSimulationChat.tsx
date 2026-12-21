@@ -12,11 +12,7 @@ const OPENAI_MODEL_KEY = 'openai_model';
 const GLOBAL_OPENAI_MODEL = import.meta.env.VITE_OPENAI_MODEL?.trim() ?? '';
 const HAS_GLOBAL_OPENAI_MODEL = GLOBAL_OPENAI_MODEL.length > 0;
 
-export default function DiscussSimulationChat({
-  scenarioJson,
-}: {
-  scenarioJson: string;
-}) {
+export default function DiscussSimulationChat({ scenarioJson }: { scenarioJson: string }) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',

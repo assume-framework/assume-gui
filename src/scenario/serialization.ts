@@ -5,7 +5,6 @@ import {
   type ConfigData,
   type ConfigEdge,
   type ConfigNode,
-  type Forecast,
   type GraphLayout,
   type Scenario,
   type ScenarioFile,
@@ -24,7 +23,6 @@ interface RawScenarioFile {
       string,
       { type?: string; source?: string; target?: string; data?: Record<string, string> }
     >;
-    forecasts?: Partial<Forecast>;
   };
   layout?: {
     nodes?: Record<string, { x?: number; y?: number }>;
@@ -45,13 +43,6 @@ function requireString(value: string | undefined, what: string): string {
     throw new Error(`Invalid scenario file: ${what} is missing`);
   }
   return value;
-}
-
-function parseForecasts(raw: Partial<Forecast> | undefined): Forecast {
-  return {
-    price: typeof raw?.price === 'string' ? raw.price : null,
-    residual_load: typeof raw?.residual_load === 'string' ? raw.residual_load : null,
-  };
 }
 
 function parseLayout(raw: RawScenarioFile['layout']): GraphLayout {
@@ -97,7 +88,7 @@ function parseScenario(raw: RawScenarioFile): Scenario {
     };
   }
   return {
-    config: { nodes, edges, forecasts: parseForecasts(config.forecasts) },
+    config: { nodes, edges },
     layout: parseLayout(raw.layout),
   };
 }
