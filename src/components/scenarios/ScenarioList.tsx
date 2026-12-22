@@ -13,7 +13,7 @@ const iconButton =
 
 /** Picks the scenario that all views work on, and adds, copies, renames and deletes scenarios. */
 export default function ScenarioList() {
-  const { scenarios, activeId, actions } = useWorkspace();
+  const { scenarios, active, actions } = useWorkspace();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
 
@@ -55,7 +55,7 @@ export default function ScenarioList() {
       </div>
       <ul className="flex flex-col gap-1">
         {scenarios.map((e) => {
-          const selected = e.id === activeId;
+          const selected = e.id === active.id;
           const hasIssues = Object.keys(e.issues).length > 0;
           return (
             <li

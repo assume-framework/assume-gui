@@ -2,7 +2,7 @@ import type { ScenarioEntry } from './types';
 import { createScenarios, parseWorkspaceFile, serializeWorkspace } from './workspace';
 
 /** All scenarios, see {@link WorkspaceFile}. */
-export const WORKSPACE_KEY = 'scenarios';
+const WORKSPACE_KEY = 'scenarios';
 
 /** The saved scenarios, or one fresh scenario if nothing (valid) was saved. */
 export const loadScenarios = (): ScenarioEntry[] => {

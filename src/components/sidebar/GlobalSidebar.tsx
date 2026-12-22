@@ -15,7 +15,6 @@ export default function GlobalSidebar({ setAlert }: GlobalSidebarProps) {
   const { config } = useScenario();
   const workspace = useWorkspace();
   const graph = useGraphActions();
-  const active = workspace.scenarios.find((e) => e.id === workspace.activeId);
 
   /** An uploaded scenario file is added as a new scenario, named after the file. */
   const setFlowByJson = (data: string, fileName: string) => {
@@ -40,7 +39,7 @@ export default function GlobalSidebar({ setAlert }: GlobalSidebarProps) {
     const href = URL.createObjectURL(new Blob([blob], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = href;
-    const name = (active?.name ?? 'simulation').replace(/[^\w.-]+/g, '_');
+    const name = workspace.active.name.replace(/[^\w.-]+/g, '_');
     link.download = `${name}-${Date.now().toString()}.json`;
     document.body.appendChild(link);
     link.click();

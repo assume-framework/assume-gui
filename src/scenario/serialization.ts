@@ -14,7 +14,7 @@ import {
  * A scenario file as far as it can be trusted before validation: any member may be missing, and
  * the values are only checked at runtime. Everything below narrows this into the real types.
  */
-export interface RawScenarioFile {
+interface RawScenarioFile {
   format?: string;
   version?: number;
   config?: {

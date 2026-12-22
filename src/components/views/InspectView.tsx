@@ -7,8 +7,7 @@ import { WORLD_ID } from '../../scenario/model';
 export default function InspectView() {
   // The configuration of the scenario selected in the sidebar.
   const { config } = useScenario();
-  const { scenarios, activeId } = useWorkspace();
-  const name = scenarios.find((e) => e.id === activeId)?.name ?? '';
+  const { name } = useWorkspace().active;
 
   const grafanaResultsHref = useMemo(() => {
     const { start, end, simulation_id } = config.nodes[WORLD_ID].data;

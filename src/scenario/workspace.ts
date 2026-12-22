@@ -21,7 +21,7 @@ export function uniqueName(base: string, taken: Iterable<string>): string {
 }
 
 export function simulationId(scenario: Scenario): string {
-  return scenario.config.nodes[WORLD_ID]?.data.simulation_id?.trim() ?? '';
+  return scenario.config.nodes[WORLD_ID].data.simulation_id?.trim() ?? '';
 }
 
 /**
@@ -32,7 +32,7 @@ export function duplicateScenario(scenario: Scenario, takenIds: Iterable<string>
   const copy: Scenario = structuredClone(scenario);
   const world = copy.config.nodes[WORLD_ID];
   const id = simulationId(scenario);
-  if (world && id) {
+  if (id) {
     const taken = new Set(takenIds);
     let n = 2;
     while (taken.has(`${id}_${n}`)) n++;
@@ -58,10 +58,10 @@ export function parseWorkspaceFile(text: string): ScenarioEntry[] {
   if (!Array.isArray(raw.scenarios) || raw.scenarios.length === 0) {
     throw new Error('Invalid workspace: no scenarios');
   }
-  const scenarios = raw.scenarios.map((s, i): ScenarioEntry => {
-    const id = typeof s.id === 'string' && s.id ? s.id : crypto.randomUUID();
-    const name = typeof s.name === 'string' && s.name ? s.name : `Scenario ${i + 1}`;
-    return { id, name, scenario: parseScenario(s), issues: {} };
-  });
-  return scenarios;
+  return raw.scenarios.map(({ id, name, ...scenario }): ScenarioEntry => ({
+    id,
+    name,
+    scenario: parseScenario(scenario),
+    issues: {},
+  }));
 }

@@ -15,19 +15,16 @@ const button =
   'flex cursor-pointer items-center rounded-xl border bg-gray-50 px-4 py-2 hover:bg-gray-100 active:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-60';
 
 export default function RunView({ setAlert, active }: RunViewProps) {
-  const { scenarios, activeId, actions } = useWorkspace();
+  const { active: selected, actions } = useWorkspace();
   // Only one scenario runs at a time, the backend works on one at a time.
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const selected = scenarios.find((e) => e.id === activeId);
 
   /** Submits the scenario selected in the sidebar and waits until the backend is done with it. */
   const submit = async () => {
     if (isSubmitting) return;
-    // Read the scenario fresh, with the latest edits of the editor.
-    const entry = actions.getScenario(activeId);
-    if (!entry) return;
-    const { id, name } = entry;
-    const { config } = entry.scenario;
+    // Kept for after the `await`: the user may open another scenario in the meantime.
+    const { id, name } = selected;
+    const { config } = selected.scenario;
     setIsSubmitting(true);
     actions.setIssuesFor(id, {});
     try {
@@ -72,7 +69,7 @@ export default function RunView({ setAlert, active }: RunViewProps) {
         aria-busy={isSubmitting}
       >
         <SendOutlined />
-        <span className="px-3">Submit {selected?.name ?? ''}</span>
+        <span className="px-3">Submit {selected.name}</span>
         {isSubmitting && <CircularProgress size={16} thickness={5} color="success" />}
       </button>
     </main>

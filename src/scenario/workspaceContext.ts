@@ -7,8 +7,8 @@ import { createEntry, duplicateScenario, simulationId, uniqueName } from './work
 
 /** Everything that changes the list of scenarios. All functions are stable. */
 export interface WorkspaceActions {
-  /** Shows the scenario in the editor. */
-  select: (id: string) => void;
+  /** Shows the scenario in the editor. False if there is no scenario with this id. */
+  select: (id: string) => boolean;
   /** Adds a scenario (a fresh one if none is given) and shows it in the editor. */
   add: (scenario?: Scenario, name?: string) => void;
   /** Adds a copy of the scenario, with its own simulation id, and shows it in the editor. */
@@ -17,8 +17,6 @@ export interface WorkspaceActions {
   /** Removes the scenario. The last one cannot be removed. */
   remove: (id: string) => void;
   setIssuesFor: (id: string, issues: Issues) => void;
-  /** The scenario as it is now, including unsaved edits in the editor. */
-  getScenario: (id: string) => ScenarioEntry | undefined;
   /** Saves all scenarios to `localStorage`. */
   save: () => void;
 }
@@ -26,7 +24,8 @@ export interface WorkspaceActions {
 export interface WorkspaceContextValue {
   /** All scenarios. The active one carries the configuration and issues of the editor. */
   scenarios: ScenarioEntry[];
-  activeId: string;
+  /** The scenario shown in the editor, one of `scenarios`. */
+  active: ScenarioEntry;
   actions: WorkspaceActions;
 }
 
@@ -95,10 +94,11 @@ export function useWorkspaceState(
 
     return {
       select: (id) => {
-        if (id === live.current.workspace.activeId) return;
+        if (id === live.current.workspace.activeId) return true;
         const ws = snapshot();
         const entry = ws.scenarios.find((e) => e.id === id);
         if (entry) activate(ws, entry);
+        return entry !== undefined;
       },
       add: (scenario, name = 'Scenario') => addEntry(snapshot(), scenario, name),
       duplicate: (id) => {
@@ -142,7 +142,6 @@ export function useWorkspaceState(
           scenarios: ws.scenarios.map((e) => (e.id === id ? { ...e, issues } : e)),
         });
       },
-      getScenario: (id) => snapshot().scenarios.find((e) => e.id === id),
       save: () => saveScenarios(snapshot().scenarios),
     };
   }, []);
@@ -157,7 +156,7 @@ export function useWorkspaceState(
   );
 
   return useMemo(
-    () => ({ scenarios, activeId: workspace.activeId, actions }),
+    () => ({ scenarios, active: scenarios.find((e) => e.id === workspace.activeId)!, actions }),
     [scenarios, workspace.activeId, actions]
   );
 }

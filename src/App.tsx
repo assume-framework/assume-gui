@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { AlertState, View } from './components/types';
 import { loadScenarios } from './scenario/storage';
@@ -33,7 +33,8 @@ export default function App() {
   // The node or edge open in the sidebar editor. Only the Build view can select one.
   const [selection, setSelection] = useState<Selection | null>(null);
   const clearSelection = useCallback(() => setSelection(null), []);
-  const { activeId, actions: workspaceActions } = workspace;
+  const { id: activeId } = workspace.active;
+  const workspaceActions = workspace.actions;
   // A selection belongs to the scenario it was made in, so it is dropped whenever another scenario
   // opens, whether from the scenario list, an upload or back and forward.
   const [selectionScenarioId, setSelectionScenarioId] = useState(activeId);
@@ -51,11 +52,7 @@ export default function App() {
   }, [clearSelection]);
 
   // The URL follows the view and scenario, see `routing.ts`.
-  const activeIdRef = useRef(activeId);
-  useEffect(() => {
-    activeIdRef.current = activeId;
-    syncUrl(view, activeId);
-  }, [view, activeId]);
+  useEffect(() => syncUrl(view, activeId), [view, activeId]);
 
   // Back and forward restore the view and scenario of the URL. If that scenario no longer exists,
   // the current one stays open and goes back into the URL.
@@ -64,12 +61,11 @@ export default function App() {
       const next = viewFromUrl();
       setView(next);
       const id = scenarioFromUrl();
-      if (id && workspaceActions.getScenario(id)) workspaceActions.select(id);
-      else syncUrl(next, activeIdRef.current);
+      if (!id || !workspaceActions.select(id)) syncUrl(next, activeId);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [workspaceActions]);
+  }, [workspaceActions, activeId]);
 
   const scenarioJson = useMemo(
     () => serializeScenario({ config, layout: graphActions.getLayout() }),
