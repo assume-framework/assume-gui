@@ -8,6 +8,7 @@ import type { Selection } from '../graph/Graph';
 interface SidebarProps extends GlobalSidebarProps {
   /** The node or edge to edit. Without one, the scenarios and file actions are shown. */
   selection: Selection | null;
+  clearSelection: () => void;
 }
 
 /** The left sidebar of every view. */
@@ -46,7 +47,7 @@ export default function Sidebar({ selection, clearSelection, ...global }: Sideba
             />
           </>
         ) : (
-          <GlobalSidebar {...global} clearSelection={clearSelection} />
+          <GlobalSidebar {...global} />
         )}
       </div>
     </aside>

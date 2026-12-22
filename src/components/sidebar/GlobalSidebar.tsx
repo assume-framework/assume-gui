@@ -9,10 +9,9 @@ import type { AlertState } from '../types';
 
 export type GlobalSidebarProps = {
   setAlert: Dispatch<SetStateAction<AlertState>>;
-  clearSelection: () => void;
 };
 
-export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSidebarProps) {
+export default function GlobalSidebar({ setAlert }: GlobalSidebarProps) {
   const { config } = useScenario();
   const workspace = useWorkspace();
   const graph = useGraphActions();
@@ -23,7 +22,6 @@ export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSideba
     try {
       const scenario = parseScenarioFile(data);
       workspace.actions.add(scenario, fileName.replace(/\.json$/i, '') || 'Scenario');
-      clearSelection();
     } catch (e) {
       setAlert({
         message: e instanceof Error ? e.message : 'Could not read the file',
@@ -52,7 +50,7 @@ export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSideba
 
   return (
     <div className="flex min-h-full flex-col">
-      <ScenarioList onSwitch={clearSelection} />
+      <ScenarioList />
       <div className="mt-auto border-t border-gray-300 px-8 py-4">
         <Cockpit save={save} download={download} setFlowByJson={setFlowByJson} />
       </div>

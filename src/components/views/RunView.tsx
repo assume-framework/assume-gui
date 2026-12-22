@@ -16,19 +16,19 @@ const button =
 
 export default function RunView({ setAlert, active }: RunViewProps) {
   const { scenarios, activeId, actions } = useWorkspace();
-  // The scenario being submitted. Only one runs at a time, the backend works on one at a time.
-  const [runningId, setRunningId] = useState<string | null>(null);
+  // Only one scenario runs at a time, the backend works on one at a time.
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const selected = scenarios.find((e) => e.id === activeId);
 
   /** Submits the scenario selected in the sidebar and waits until the backend is done with it. */
   const submit = async () => {
-    if (runningId) return;
+    if (isSubmitting) return;
     // Read the scenario fresh, with the latest edits of the editor.
     const entry = actions.getScenario(activeId);
     if (!entry) return;
     const { id, name } = entry;
     const { config } = entry.scenario;
-    setRunningId(id);
+    setIsSubmitting(true);
     actions.setIssuesFor(id, {});
     try {
       const response = await sendData(config);
@@ -58,11 +58,9 @@ export default function RunView({ setAlert, active }: RunViewProps) {
         severity: 'error',
       });
     } finally {
-      setRunningId(null);
+      setIsSubmitting(false);
     }
   };
-
-  const running = scenarios.find((e) => e.id === runningId);
 
   return (
     <main className={active ? 'min-h-0 grow overflow-y-auto px-8 py-6' : 'hidden'}>
@@ -70,13 +68,12 @@ export default function RunView({ setAlert, active }: RunViewProps) {
         type="button"
         className={button}
         onClick={() => void submit()}
-        disabled={runningId !== null}
-        aria-busy={runningId !== null}
-        title={running ? `${running.name} is being submitted` : undefined}
+        disabled={isSubmitting}
+        aria-busy={isSubmitting}
       >
         <SendOutlined />
         <span className="px-3">Submit {selected?.name ?? ''}</span>
-        {runningId && <CircularProgress size={16} thickness={5} color="success" />}
+        {isSubmitting && <CircularProgress size={16} thickness={5} color="success" />}
       </button>
     </main>
   );

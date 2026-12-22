@@ -9,8 +9,7 @@ const SCENARIO_PARAM = 'scenario';
 
 /** The view a path names, or `null` for any other path, e.g. `/`. */
 function viewOfPath(pathname: string): View | null {
-  const path = pathname.replace(/\/+$/, '').toLowerCase();
-  return (Object.keys(VIEW_PATHS) as View[]).find((v) => VIEW_PATHS[v] === path) ?? null;
+  return (Object.keys(VIEW_PATHS) as View[]).find((v) => VIEW_PATHS[v] === pathname) ?? null;
 }
 
 /** The view in the current URL, `Build` if it names none. */
@@ -26,11 +25,11 @@ export const scenarioFromUrl = (): string | null =>
  * a path that names no view, replaces the current entry.
  */
 export function syncUrl(view: View, scenarioId: string) {
-  const { pathname, search, hash } = window.location;
+  const { pathname, search } = window.location;
   const params = new URLSearchParams(search);
   params.set(SCENARIO_PARAM, scenarioId);
-  const url = `${VIEW_PATHS[view]}?${params.toString()}${hash}`;
-  if (url === pathname + search + hash) return;
+  const url = `${VIEW_PATHS[view]}?${params.toString()}`;
+  if (url === pathname + search) return;
   const current = viewOfPath(pathname);
   if (current !== null && current !== view) window.history.pushState(null, '', url);
   else window.history.replaceState(null, '', url);

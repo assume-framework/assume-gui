@@ -23,12 +23,13 @@ export default function InspectView() {
     });
     return `/grafana/?${params.toString()}`;
   }, [config]);
+  const embeddedHref = `${grafanaResultsHref}&kiosk=true`;
 
   return (
     <main className="flex min-h-0 grow flex-col gap-4 px-8 py-6">
       <iframe
-        key={grafanaResultsHref + '&kiosk=true'}
-        src={grafanaResultsHref + '&kiosk=true'}
+        key={embeddedHref}
+        src={embeddedHref}
         title={`Grafana results of ${name}`}
         className="min-h-0 w-full grow rounded-xl border"
       />

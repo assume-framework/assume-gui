@@ -18,14 +18,12 @@ import { scenarioFromUrl, syncUrl, viewFromUrl } from './routing';
 
 export default function App() {
   // The scenario named in the URL is opened, if it exists, else the one that was saved as active.
-  const [initialWorkspace] = useState(() => {
-    const ws = loadWorkspace();
-    const id = scenarioFromUrl();
-    return ws.scenarios.some((e) => e.id === id) ? { ...ws, activeId: id! } : ws;
+  const [{ initialWorkspace, initial }] = useState(() => {
+    const saved = loadWorkspace();
+    const fromUrl = saved.scenarios.find((e) => e.id === scenarioFromUrl());
+    const active = fromUrl ?? saved.scenarios.find((e) => e.id === saved.activeId)!;
+    return { initialWorkspace: { ...saved, activeId: active.id }, initial: active.scenario };
   });
-  const [initial] = useState(
-    () => initialWorkspace.scenarios.find((e) => e.id === initialWorkspace.activeId)!.scenario
-  );
   // The simulation parameters of the scenario in the editor. This is all the backend gets to see.
   const scenario = useScenarioState(initial.config);
   const { config } = scenario;
@@ -36,6 +34,14 @@ export default function App() {
   // The node or edge open in the sidebar editor. Only the Build view can select one.
   const [selection, setSelection] = useState<Selection | null>(null);
   const clearSelection = useCallback(() => setSelection(null), []);
+  const { activeId, actions: workspaceActions } = workspace;
+  // A selection belongs to the scenario it was made in, so it is dropped whenever another scenario
+  // opens, whether from the scenario list, an upload or back and forward.
+  const [selectionScenarioId, setSelectionScenarioId] = useState(activeId);
+  if (selectionScenarioId !== activeId) {
+    setSelectionScenarioId(activeId);
+    setSelection(null);
+  }
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -45,16 +51,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [clearSelection]);
 
-  const changeView = useCallback(
-    (next: View) => {
-      if (next !== 'Build') clearSelection();
-      setView(next);
-    },
-    [clearSelection]
-  );
-
   // The URL follows the view and scenario, see `routing.ts`.
-  const { activeId, actions: workspaceActions } = workspace;
   const activeIdRef = useRef(activeId);
   useEffect(() => {
     activeIdRef.current = activeId;
@@ -66,14 +63,14 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       const next = viewFromUrl();
-      changeView(next);
+      setView(next);
       const id = scenarioFromUrl();
       if (id && workspaceActions.getScenario(id)) workspaceActions.select(id);
       else syncUrl(next, activeIdRef.current);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [changeView, workspaceActions]);
+  }, [workspaceActions]);
 
   const scenarioJson = useMemo(
     () => serializeScenario({ config, layout: graphActions.getLayout() }),
@@ -85,7 +82,7 @@ export default function App() {
       <ScenarioContext.Provider value={scenario}>
         <div className="flex min-h-0 grow flex-col">
           <AlertSnackbar alert={alert} onClose={() => setAlert({ ...alert, message: '' })} />
-          <Header view={view} onViewChange={changeView} />
+          <Header view={view} onViewChange={setView} />
           <div className="flex min-h-0 grow">
             <Sidebar
               selection={view === 'Build' ? selection : null}

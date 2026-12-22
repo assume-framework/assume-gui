@@ -8,16 +8,11 @@ import {
 import { useState, type KeyboardEvent } from 'react';
 import { useWorkspace } from '../../scenario/workspaceContext';
 
-interface ScenarioListProps {
-  /** Called before another scenario is shown, so the editor can drop its selection. */
-  onSwitch: () => void;
-}
-
 const iconButton =
   'cursor-pointer rounded p-1 text-gray-600 hover:bg-gray-200 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-40';
 
 /** Picks the scenario that all views work on, and adds, copies, renames and deletes scenarios. */
-export default function ScenarioList({ onSwitch }: ScenarioListProps) {
+export default function ScenarioList() {
   const { scenarios, activeId, actions } = useWorkspace();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -37,14 +32,9 @@ export default function ScenarioList({ onSwitch }: ScenarioListProps) {
     e.stopPropagation();
   };
 
-  const run = (action: () => void) => {
-    onSwitch();
-    action();
-  };
-
   const remove = (id: string, name: string) => {
     if (!confirm(`Delete the scenario "${name}"? This cannot be undone.`)) return;
-    run(() => actions.remove(id));
+    actions.remove(id);
   };
 
   return (
@@ -58,7 +48,7 @@ export default function ScenarioList({ onSwitch }: ScenarioListProps) {
           className={iconButton}
           title="New scenario"
           aria-label="New scenario"
-          onClick={() => run(() => actions.add())}
+          onClick={() => actions.add()}
         >
           <Add fontSize="small" />
         </button>
@@ -96,7 +86,7 @@ export default function ScenarioList({ onSwitch }: ScenarioListProps) {
                   className={`flex min-w-0 grow cursor-pointer items-center gap-1 px-2 py-1.5 text-left ${
                     selected ? 'font-semibold' : ''
                   }`}
-                  onClick={() => run(() => actions.select(e.id))}
+                  onClick={() => actions.select(e.id)}
                   onDoubleClick={() => startRename(e.id, e.name)}
                 >
                   {hasIssues && <ErrorOutline fontSize="small" className="text-red-600" />}
@@ -122,7 +112,7 @@ export default function ScenarioList({ onSwitch }: ScenarioListProps) {
                   className={iconButton}
                   title="Duplicate"
                   aria-label={`Duplicate ${e.name}`}
-                  onClick={() => run(() => actions.duplicate(e.id))}
+                  onClick={() => actions.duplicate(e.id)}
                 >
                   <ContentCopyOutlined fontSize="small" />
                 </button>

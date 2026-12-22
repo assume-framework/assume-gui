@@ -50,7 +50,7 @@ export function useWorkspaceState(
 ): WorkspaceContextValue {
   const [workspace, setWorkspace] = useState(initial);
   // Read by the actions, so that they are stable and never see stale state, also when they are
-  // called from a long-running loop such as the run queue.
+  // called after an `await`, as the Run view does once a submission is done.
   const live = useRef({ workspace, editor, graph });
   useLayoutEffect(() => {
     live.current = { workspace, editor, graph };
