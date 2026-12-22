@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { AlertState, View } from './components/types';
 import { loadWorkspace } from './scenario/storage';
@@ -14,9 +14,15 @@ import RunView from './components/views/RunView';
 import InspectView from './components/views/InspectView';
 import DiscussSimulationChat from './components/chat/DiscussSimulationChat';
 import AlertSnackbar from './components/layout/AlertSnackbar';
+import { scenarioFromUrl, syncUrl, viewFromUrl } from './routing';
 
 export default function App() {
-  const [initialWorkspace] = useState(loadWorkspace);
+  // The scenario named in the URL is opened, if it exists, else the one that was saved as active.
+  const [initialWorkspace] = useState(() => {
+    const ws = loadWorkspace();
+    const id = scenarioFromUrl();
+    return ws.scenarios.some((e) => e.id === id) ? { ...ws, activeId: id! } : ws;
+  });
   const [initial] = useState(
     () => initialWorkspace.scenarios.find((e) => e.id === initialWorkspace.activeId)!.scenario
   );
@@ -26,7 +32,7 @@ export default function App() {
   const graphActions = useGraphActions();
   const workspace = useWorkspaceState(initialWorkspace, scenario, graphActions);
   const [alert, setAlert] = useState<AlertState>({ message: '', severity: 'info' });
-  const [view, setView] = useState<View>('Build');
+  const [view, setView] = useState<View>(viewFromUrl);
   // The node or edge open in the sidebar editor. Only the Build view can select one.
   const [selection, setSelection] = useState<Selection | null>(null);
   const clearSelection = useCallback(() => setSelection(null), []);
@@ -39,10 +45,35 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [clearSelection]);
 
-  const changeView = (next: View) => {
-    if (next !== 'Build') clearSelection();
-    setView(next);
-  };
+  const changeView = useCallback(
+    (next: View) => {
+      if (next !== 'Build') clearSelection();
+      setView(next);
+    },
+    [clearSelection]
+  );
+
+  // The URL follows the view and scenario, see `routing.ts`.
+  const { activeId, actions: workspaceActions } = workspace;
+  const activeIdRef = useRef(activeId);
+  useEffect(() => {
+    activeIdRef.current = activeId;
+    syncUrl(view, activeId);
+  }, [view, activeId]);
+
+  // Back and forward restore the view and scenario of the URL. If that scenario no longer exists,
+  // the current one stays open and goes back into the URL.
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = viewFromUrl();
+      changeView(next);
+      const id = scenarioFromUrl();
+      if (id && workspaceActions.getScenario(id)) workspaceActions.select(id);
+      else syncUrl(next, activeIdRef.current);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [changeView, workspaceActions]);
 
   const scenarioJson = useMemo(
     () => serializeScenario({ config, layout: graphActions.getLayout() }),
