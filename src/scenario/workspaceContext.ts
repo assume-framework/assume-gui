@@ -1,7 +1,7 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { GraphActions } from '../components/graph/useGraphActions';
 import type { ScenarioContextValue } from './context';
-import { saveWorkspace } from './storage';
+import { saveScenarios } from './storage';
 import type { Issues, Scenario, ScenarioEntry, Workspace } from './types';
 import { createEntry, duplicateScenario, simulationId, uniqueName } from './workspace';
 
@@ -143,7 +143,7 @@ export function useWorkspaceState(
         });
       },
       getScenario: (id) => snapshot().scenarios.find((e) => e.id === id),
-      save: () => saveWorkspace(snapshot()),
+      save: () => saveScenarios(snapshot().scenarios),
     };
   }, []);
 

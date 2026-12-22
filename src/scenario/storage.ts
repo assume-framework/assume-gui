@@ -1,11 +1,11 @@
-import type { Workspace } from './types';
-import { createWorkspace, parseWorkspaceFile, serializeWorkspace } from './workspace';
+import type { ScenarioEntry } from './types';
+import { createScenarios, parseWorkspaceFile, serializeWorkspace } from './workspace';
 
 /** All scenarios, see {@link WorkspaceFile}. */
 export const WORKSPACE_KEY = 'scenarios';
 
 /** The saved scenarios, or one fresh scenario if nothing (valid) was saved. */
-export const loadWorkspace = (): Workspace => {
+export const loadScenarios = (): ScenarioEntry[] => {
   const saved = localStorage.getItem(WORKSPACE_KEY);
   if (saved) {
     try {
@@ -15,9 +15,9 @@ export const loadWorkspace = (): Workspace => {
       localStorage.removeItem(WORKSPACE_KEY);
     }
   }
-  return createWorkspace();
+  return createScenarios();
 };
 
-export const saveWorkspace = (workspace: Workspace) => {
-  localStorage.setItem(WORKSPACE_KEY, serializeWorkspace(workspace));
+export const saveScenarios = (scenarios: ScenarioEntry[]) => {
+  localStorage.setItem(WORKSPACE_KEY, serializeWorkspace(scenarios));
 };

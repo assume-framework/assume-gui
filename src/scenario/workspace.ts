@@ -1,23 +1,15 @@
 /** Pure functions on the workspace, the list of scenarios. No React. */
 import { WORLD_ID, createInitialScenario } from './model';
 import { parseScenario } from './serialization';
-import {
-  WORKSPACE_FORMAT,
-  type Scenario,
-  type ScenarioEntry,
-  type Workspace,
-  type WorkspaceFile,
-} from './types';
+import { WORKSPACE_FORMAT, type Scenario, type ScenarioEntry, type WorkspaceFile } from './types';
 
 export function createEntry(name: string, scenario: Scenario = createInitialScenario()) {
   const entry: ScenarioEntry = { id: crypto.randomUUID(), name, scenario, issues: {} };
   return entry;
 }
 
-export function createWorkspace(scenario?: Scenario): Workspace {
-  const entry = createEntry('Scenario 1', scenario);
-  return { scenarios: [entry], activeId: entry.id };
-}
+/** The scenarios of a fresh start: a single new one. */
+export const createScenarios = (): ScenarioEntry[] => [createEntry('Scenario 1')];
 
 /** `base`, or `base 2`, `base 3`, ... whichever is not taken yet. */
 export function uniqueName(base: string, taken: Iterable<string>): string {
@@ -49,17 +41,16 @@ export function duplicateScenario(scenario: Scenario, takenIds: Iterable<string>
   return copy;
 }
 
-export function serializeWorkspace({ scenarios, activeId }: Workspace): string {
+export function serializeWorkspace(scenarios: ScenarioEntry[]): string {
   const file: WorkspaceFile = {
     format: WORKSPACE_FORMAT,
     version: 1,
-    activeId,
     scenarios: scenarios.map(({ id, name, scenario }) => ({ id, name, ...scenario })),
   };
   return JSON.stringify(file);
 }
 
-export function parseWorkspaceFile(text: string): Workspace {
+export function parseWorkspaceFile(text: string): ScenarioEntry[] {
   const raw = JSON.parse(text) as Partial<WorkspaceFile> | null;
   if (raw?.format !== WORKSPACE_FORMAT || raw.version !== 1) {
     throw new Error('Invalid workspace: unknown format or version');
@@ -72,8 +63,5 @@ export function parseWorkspaceFile(text: string): Workspace {
     const name = typeof s.name === 'string' && s.name ? s.name : `Scenario ${i + 1}`;
     return { id, name, scenario: parseScenario(s), issues: {} };
   });
-  const activeId = scenarios.some((s) => s.id === raw.activeId)
-    ? (raw.activeId as string)
-    : scenarios[0].id;
-  return { scenarios, activeId };
+  return scenarios;
 }

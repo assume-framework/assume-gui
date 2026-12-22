@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { AlertState, View } from './components/types';
-import { loadWorkspace } from './scenario/storage';
+import { loadScenarios } from './scenario/storage';
 import { ScenarioContext, useScenarioState } from './scenario/context';
 import { WorkspaceContext, useWorkspaceState } from './scenario/workspaceContext';
 import { useGraphActions } from './components/graph/useGraphActions';
@@ -17,12 +17,11 @@ import AlertSnackbar from './components/layout/AlertSnackbar';
 import { scenarioFromUrl, syncUrl, viewFromUrl } from './routing';
 
 export default function App() {
-  // The scenario named in the URL is opened, if it exists, else the one that was saved as active.
+  // The scenario named in the URL is opened, if it exists, else the first one.
   const [{ initialWorkspace, initial }] = useState(() => {
-    const saved = loadWorkspace();
-    const fromUrl = saved.scenarios.find((e) => e.id === scenarioFromUrl());
-    const active = fromUrl ?? saved.scenarios.find((e) => e.id === saved.activeId)!;
-    return { initialWorkspace: { ...saved, activeId: active.id }, initial: active.scenario };
+    const scenarios = loadScenarios();
+    const active = scenarios.find((e) => e.id === scenarioFromUrl()) ?? scenarios[0];
+    return { initialWorkspace: { scenarios, activeId: active.id }, initial: active.scenario };
   });
   // The simulation parameters of the scenario in the editor. This is all the backend gets to see.
   const scenario = useScenarioState(initial.config);

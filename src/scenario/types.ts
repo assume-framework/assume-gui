@@ -92,6 +92,5 @@ export const WORKSPACE_FORMAT = 'assume-gui/workspace';
 export interface WorkspaceFile {
   format: typeof WORKSPACE_FORMAT;
   version: 1;
-  activeId: string;
   scenarios: ({ id: string; name: string } & Scenario)[];
 }
