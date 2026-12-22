@@ -5,6 +5,7 @@ from pathlib import Path
 import uvicorn
 from assume.common.exceptions import ValidationError
 from fastapi import FastAPI, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.process import process_data
@@ -46,9 +47,21 @@ async def upload_file(file: UploadFile):
     return {"id": uid}
 
 
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+# The frontend keeps the open view in the URL path (see src/routing.ts), so a reload asks for
+# these paths. They are all the same single page.
+@app.get("/build", include_in_schema=False)
+@app.get("/run", include_in_schema=False)
+@app.get("/inspect", include_in_schema=False)
+def frontend_view():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
 app.mount(
     "/",
-    StaticFiles(directory=Path(__file__).parent / "static", html=True),
+    StaticFiles(directory=STATIC_DIR, html=True),
     name="frontend",
 )
 

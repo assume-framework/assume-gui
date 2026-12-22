@@ -1,43 +1,26 @@
 import type { Dispatch, SetStateAction } from 'react';
 import Cockpit from './Cockpit';
+import ScenarioList from '../scenarios/ScenarioList';
 import { useGraphActions } from '../graph/useGraphActions';
 import { useScenario } from '../../scenario/context';
-import { createInitialScenario } from '../../scenario/model';
+import { useWorkspace } from '../../scenario/workspaceContext';
 import { parseScenarioFile, serializeScenario } from '../../scenario/serialization';
-import { STORAGE_KEY } from '../../scenario/storage';
 import type { AlertState } from '../types';
-import type { Scenario } from '../../scenario/types';
 
 export type GlobalSidebarProps = {
   setAlert: Dispatch<SetStateAction<AlertState>>;
-  clearSelection: () => void;
 };
 
-export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSidebarProps) {
-  const { config, actions } = useScenario();
+export default function GlobalSidebar({ setAlert }: GlobalSidebarProps) {
+  const { config } = useScenario();
+  const workspace = useWorkspace();
   const graph = useGraphActions();
 
-  const applyScenario = (scenario: Scenario) => {
-    actions.replaceConfig(scenario.config);
-    graph.replaceGraph(scenario);
-    clearSelection();
-  };
-
-  /** The scenario as it is saved and downloaded: config and layout side by side. */
-  const currentScenario = (): Scenario => ({ config, layout: graph.getLayout() });
-
-  const reset = () => {
-    if (!confirm('Are you sure you want to reset the flow? This action cannot be undone.')) {
-      return;
-    }
-    applyScenario(createInitialScenario());
-    localStorage.removeItem(STORAGE_KEY);
-    setAlert({ message: 'Flow reset successfully', severity: 'success' });
-  };
-
-  const setFlowByJson = (data: string) => {
+  /** An uploaded scenario file is added as a new scenario, named after the file. */
+  const setFlowByJson = (data: string, fileName: string) => {
     try {
-      applyScenario(parseScenarioFile(data));
+      const scenario = parseScenarioFile(data);
+      workspace.actions.add(scenario, fileName.replace(/\.json$/i, '') || 'Scenario');
     } catch (e) {
       setAlert({
         message: e instanceof Error ? e.message : 'Could not read the file',
@@ -47,25 +30,28 @@ export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSideba
   };
 
   const save = () => {
-    localStorage.setItem(STORAGE_KEY, serializeScenario(currentScenario()));
-    setAlert({ message: 'Flow saved successfully', severity: 'success' });
+    workspace.actions.save();
+    setAlert({ message: 'All scenarios saved', severity: 'success' });
   };
 
   const download = () => {
-    const blob = serializeScenario(currentScenario());
+    const blob = serializeScenario({ config, layout: graph.getLayout() });
     const href = URL.createObjectURL(new Blob([blob], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = href;
-    link.download = `simulation-${Date.now().toString()}.json`;
+    const name = workspace.active.name.replace(/[^\w.-]+/g, '_');
+    link.download = `${name}-${Date.now().toString()}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(href);
   };
 
   return (
     <div className="flex min-h-full flex-col">
+      <ScenarioList />
       <div className="mt-auto border-t border-gray-300 px-8 py-4">
-        <Cockpit reset={reset} save={save} download={download} setFlowByJson={setFlowByJson} />
+        <Cockpit save={save} download={download} setFlowByJson={setFlowByJson} />
       </div>
     </div>
   );

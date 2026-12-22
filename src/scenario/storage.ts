@@ -1,20 +1,23 @@
-import { createInitialScenario } from './model';
-import { parseScenarioFile } from './serialization';
-import type { Scenario } from './types';
+import type { ScenarioEntry } from './types';
+import { createScenarios, parseWorkspaceFile, serializeWorkspace } from './workspace';
 
-export const STORAGE_KEY = 'flow';
+/** All scenarios, see {@link WorkspaceFile}. */
+const WORKSPACE_KEY = 'scenarios';
 
-/** The saved scenario, or a fresh one if nothing (valid) was saved. */
-export const loadScenario = (): Scenario => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
-    return createInitialScenario();
+/** The saved scenarios, or one fresh scenario if nothing (valid) was saved. */
+export const loadScenarios = (): ScenarioEntry[] => {
+  const saved = localStorage.getItem(WORKSPACE_KEY);
+  if (saved) {
+    try {
+      return parseWorkspaceFile(saved);
+    } catch (e) {
+      console.warn('Discarding unreadable saved scenarios', e);
+      localStorage.removeItem(WORKSPACE_KEY);
+    }
   }
-  try {
-    return parseScenarioFile(saved);
-  } catch (e) {
-    console.warn('Discarding unreadable saved flow', e);
-    localStorage.removeItem(STORAGE_KEY);
-    return createInitialScenario();
-  }
+  return createScenarios();
+};
+
+export const saveScenarios = (scenarios: ScenarioEntry[]) => {
+  localStorage.setItem(WORKSPACE_KEY, serializeWorkspace(scenarios));
 };

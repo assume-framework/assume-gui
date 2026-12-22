@@ -61,7 +61,8 @@ function parseLayout(raw: RawScenarioFile['layout']): GraphLayout {
   return layout;
 }
 
-function parseScenario(raw: RawScenarioFile): Scenario {
+/** Parses the `config` and `layout` members of a scenario, without format or version. */
+export function parseScenario(raw: Pick<RawScenarioFile, 'config' | 'layout'>): Scenario {
   const config = raw.config;
   if (!config?.nodes || !config.edges) {
     throw new Error('Invalid scenario file: "config" needs "nodes" and "edges"');
