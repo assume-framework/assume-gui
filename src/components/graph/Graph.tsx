@@ -1,5 +1,4 @@
 import {
-  addEdge,
   Background,
   type Connection,
   Controls,
@@ -115,7 +114,12 @@ export default function Graph({ initial, setSelection, setAlert, onPaneClick }: 
       const id = edgeId(source, sourceHandle, target, targetHandle);
       const data = initialData(type);
       setEdges((eds) =>
-        addEdge({ id, source, sourceHandle, target, targetHandle, type, data: {} }, eds)
+        // React Flow already added its own edge, without our id and type, if both nodes existed.
+        eds
+          .filter(
+            (e) => e.id !== id && edgeId(e.source, e.sourceHandle, e.target, e.targetHandle) !== id
+          )
+          .concat({ id, source, sourceHandle, target, targetHandle, type, data: {} })
       );
       addConfigEdge({ id, type, source, target, data });
     },
