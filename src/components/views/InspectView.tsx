@@ -1,6 +1,5 @@
-import { InsightsOutlined, OpenInNew } from '@mui/icons-material';
+import { OpenInNew } from '@mui/icons-material';
 import { useMemo } from 'react';
-import { buildGrafanaResultsHref } from '../../api/grafana';
 import { useScenario } from '../../scenario/context';
 import { useWorkspace } from '../../scenario/workspaceContext';
 import { WORLD_ID } from '../../scenario/model';
@@ -11,26 +10,40 @@ export default function InspectView() {
   const { scenarios, activeId } = useWorkspace();
   const name = scenarios.find((e) => e.id === activeId)?.name ?? '';
 
-  // World time range and simulation id, e.g. `/grafana/?var-simulation=...&from=...&to=...`
   const grafanaResultsHref = useMemo(() => {
-    const world = config.nodes[WORLD_ID];
-    if (!world) return '/grafana';
-    return buildGrafanaResultsHref(world.data.start, world.data.end, world.data.simulation_id);
+    const { start, end, simulation_id } = config.nodes[WORLD_ID].data;
+    const toIso = (value: string) => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+    };
+    const params = new URLSearchParams({
+      from: toIso(start),
+      to: toIso(end),
+      'var-simulation': simulation_id ?? '',
+    });
+    return `/grafana/?${params.toString()}`;
   }, [config]);
 
   return (
-    <main className="min-h-0 grow overflow-y-auto px-8 py-6">
-      <a
-        className="inline-flex items-center rounded-xl border bg-gray-50 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none active:bg-gray-200"
-        href={grafanaResultsHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Opens the results in Grafana, in a new tab"
-      >
-        <InsightsOutlined />
-        <span className="px-3">Results of {name}</span>
-        <OpenInNew fontSize="small" className="text-gray-500" />
-      </a>
+    <main className="flex min-h-0 grow flex-col gap-4 px-8 py-6">
+      <iframe
+        key={grafanaResultsHref + '&kiosk=true'}
+        src={grafanaResultsHref + '&kiosk=true'}
+        title={`Grafana results of ${name}`}
+        className="min-h-0 w-full grow rounded-xl border"
+      />
+      <div className="flex items-center">
+        <a
+          className="inline-flex items-center rounded-xl border bg-gray-50 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none active:bg-gray-200"
+          href={grafanaResultsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Opens the results in Grafana, in a new tab"
+        >
+          <span className="pr-3">Open in a new tab</span>
+          <OpenInNew fontSize="small" className="text-gray-500" />
+        </a>
+      </div>
     </main>
   );
 }
