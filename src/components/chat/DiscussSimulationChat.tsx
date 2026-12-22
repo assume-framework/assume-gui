@@ -2,6 +2,7 @@ import { CircularProgress } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import ResizablePanel from '../layout/ResizablePanel';
 
 type ChatRole = 'user' | 'assistant' | 'system';
 type ChatMessage = { role: ChatRole; content: string };
@@ -12,7 +13,13 @@ const OPENAI_MODEL_KEY = 'openai_model';
 const GLOBAL_OPENAI_MODEL = import.meta.env.VITE_OPENAI_MODEL?.trim() ?? '';
 const HAS_GLOBAL_OPENAI_MODEL = GLOBAL_OPENAI_MODEL.length > 0;
 
-export default function DiscussSimulationChat({ scenarioJson }: { scenarioJson: string }) {
+export default function DiscussSimulationChat({
+  scenarioJson,
+  open,
+}: {
+  scenarioJson: string;
+  open: boolean;
+}) {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
@@ -34,9 +41,10 @@ export default function DiscussSimulationChat({ scenarioJson }: { scenarioJson: 
   const history = useMemo(() => messages.filter((m) => m.role !== 'system'), [messages]);
 
   useEffect(() => {
-    if (!isAtBottom) return;
+    // While closed nothing can scroll, so this also catches up when the chat is opened.
+    if (!open || !isAtBottom) return;
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isSending, isAtBottom]);
+  }, [messages, isSending, isAtBottom, open]);
 
   const onScroll = () => {
     const el = scrollContainerRef.current;
@@ -152,7 +160,7 @@ export default function DiscussSimulationChat({ scenarioJson }: { scenarioJson: 
   };
 
   return (
-    <aside className="w-[380px] shrink-0 min-h-0 bg-white border-l border-gray-300 flex flex-col overflow-hidden select-text">
+    <ResizablePanel storageKey="chat_width" defaultWidth={380} label="Resize chat" open={open}>
       <div className="p-3 border-b border-gray-200">
         <div className="font-bold">Discuss Simulation</div>
       </div>
@@ -256,7 +264,7 @@ export default function DiscussSimulationChat({ scenarioJson }: { scenarioJson: 
             if (e.key === 'Enter' && !isSending) send();
           }}
           placeholder="Ask about the simulation..."
-          className="flex-1 border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          className="min-w-0 flex-1 border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
         <button
           type="button"
@@ -271,6 +279,6 @@ export default function DiscussSimulationChat({ scenarioJson }: { scenarioJson: 
           Send
         </button>
       </div>
-    </aside>
+    </ResizablePanel>
   );
 }

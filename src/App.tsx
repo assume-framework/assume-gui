@@ -16,6 +16,8 @@ import DiscussSimulationChat from './components/chat/DiscussSimulationChat';
 import AlertSnackbar from './components/layout/AlertSnackbar';
 import { scenarioFromUrl, syncUrl, viewFromUrl } from './routing';
 
+const CHAT_OPEN_KEY = 'chat_open';
+
 export default function App() {
   // The scenario named in the URL is opened, if it exists, else the first one.
   const [{ initialWorkspace, initial }] = useState(() => {
@@ -30,6 +32,11 @@ export default function App() {
   const workspace = useWorkspaceState(initialWorkspace, scenario, graphActions);
   const [alert, setAlert] = useState<AlertState>({ message: '', severity: 'info' });
   const [view, setView] = useState<View>(viewFromUrl);
+  const [chatOpen, setChatOpen] = useState(() => localStorage.getItem(CHAT_OPEN_KEY) !== 'false');
+  const toggleChat = () => {
+    setChatOpen(!chatOpen);
+    localStorage.setItem(CHAT_OPEN_KEY, String(!chatOpen));
+  };
   // The node or edge open in the sidebar editor. Only the Build view can select one.
   const [selection, setSelection] = useState<Selection | null>(null);
   const clearSelection = useCallback(() => setSelection(null), []);
@@ -77,7 +84,12 @@ export default function App() {
       <ScenarioContext.Provider value={scenario}>
         <div className="flex min-h-0 grow flex-col">
           <AlertSnackbar alert={alert} onClose={() => setAlert({ ...alert, message: '' })} />
-          <Header view={view} onViewChange={setView} />
+          <Header
+            view={view}
+            onViewChange={setView}
+            chatOpen={chatOpen}
+            onToggleChat={toggleChat}
+          />
           <div className="flex min-h-0 grow">
             <Sidebar
               selection={view === 'Build' ? selection : null}
@@ -95,7 +107,7 @@ export default function App() {
               <RunView setAlert={setAlert} active={view === 'Run'} />
               {view === 'Inspect' && <InspectView />}
             </div>
-            <DiscussSimulationChat scenarioJson={scenarioJson} />
+            <DiscussSimulationChat scenarioJson={scenarioJson} open={chatOpen} />
           </div>
         </div>
       </ScenarioContext.Provider>

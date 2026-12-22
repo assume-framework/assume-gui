@@ -1,13 +1,17 @@
-import { Construction, PlayArrow, Search } from '@mui/icons-material';
+import { Construction, PlayArrow, Search, SmartToyOutlined } from '@mui/icons-material';
 import type { View } from '../types';
 import ViewButton from './ViewButton';
 
 export default function Header({
   view,
   onViewChange,
+  chatOpen,
+  onToggleChat,
 }: {
   view: View;
   onViewChange: (view: View) => void;
+  chatOpen: boolean;
+  onToggleChat: () => void;
 }) {
   return (
     <header className="py-0.5 px-2 flex justify-between items-center border-b-1 border-gray-300">
@@ -38,6 +42,16 @@ export default function Header({
           </ul>
         </nav>
       </div>
+      <button
+        type="button"
+        aria-label="AI assistant"
+        aria-expanded={chatOpen}
+        title={chatOpen ? 'Hide AI assistant' : 'Show AI assistant'}
+        className={`p-1 rounded hover:bg-gray-300 cursor-pointer inline-flex items-center ${chatOpen ? 'bg-gray-200' : ''}`}
+        onClick={onToggleChat}
+      >
+        <SmartToyOutlined />
+      </button>
     </header>
   );
 }
