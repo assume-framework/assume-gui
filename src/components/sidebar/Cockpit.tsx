@@ -1,20 +1,14 @@
-import {
-  FileDownloadOutlined,
-  FileUploadOutlined,
-  ReplayOutlined,
-  SaveOutlined,
-} from '@mui/icons-material';
+import { FileDownloadOutlined, FileUploadOutlined, SaveOutlined } from '@mui/icons-material';
 import { type ChangeEvent, type ComponentType, type MouseEventHandler } from 'react';
 
 export type CockpitProps = {
-  reset: () => void;
   /** Called with the content and the name of an uploaded file. */
   setFlowByJson: (data: string, fileName: string) => void;
   save?: () => void;
   download?: () => void;
 };
 
-export default function Cockpit({ reset, setFlowByJson, save, download }: CockpitProps) {
+export default function Cockpit({ setFlowByJson, save, download }: CockpitProps) {
   const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
     const file = input.files?.[0];
@@ -34,7 +28,6 @@ export default function Cockpit({ reset, setFlowByJson, save, download }: Cockpi
   return (
     <>
       <CockpitElement name={'Save'} Icon={SaveOutlined} onClick={save} />
-      <CockpitElement name={'Reset'} Icon={ReplayOutlined} onClick={reset} />
       <CockpitElement name={'Download'} onClick={download} Icon={FileDownloadOutlined} />
       {/* Visually hidden (not display:none) so the input stays keyboard-focusable. */}
       <input

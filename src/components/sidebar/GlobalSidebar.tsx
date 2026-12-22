@@ -4,7 +4,6 @@ import ScenarioList from '../scenarios/ScenarioList';
 import { useGraphActions } from '../graph/useGraphActions';
 import { useScenario } from '../../scenario/context';
 import { useWorkspace } from '../../scenario/workspaceContext';
-import { createInitialScenario } from '../../scenario/model';
 import { parseScenarioFile, serializeScenario } from '../../scenario/serialization';
 import type { AlertState } from '../types';
 
@@ -14,21 +13,10 @@ export type GlobalSidebarProps = {
 };
 
 export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSidebarProps) {
-  const { config, actions } = useScenario();
+  const { config } = useScenario();
   const workspace = useWorkspace();
   const graph = useGraphActions();
   const active = workspace.scenarios.find((e) => e.id === workspace.activeId);
-
-  const reset = () => {
-    if (!confirm(`Are you sure you want to reset the scenario "${active?.name ?? ''}"?`)) {
-      return;
-    }
-    const scenario = createInitialScenario();
-    actions.replaceConfig(scenario.config);
-    graph.replaceGraph(scenario);
-    clearSelection();
-    setAlert({ message: 'Scenario reset. Save to keep the change.', severity: 'success' });
-  };
 
   /** An uploaded scenario file is added as a new scenario, named after the file. */
   const setFlowByJson = (data: string, fileName: string) => {
@@ -66,7 +54,7 @@ export default function GlobalSidebar({ setAlert, clearSelection }: GlobalSideba
     <div className="flex min-h-full flex-col">
       <ScenarioList onSwitch={clearSelection} />
       <div className="mt-auto border-t border-gray-300 px-8 py-4">
-        <Cockpit reset={reset} save={save} download={download} setFlowByJson={setFlowByJson} />
+        <Cockpit save={save} download={download} setFlowByJson={setFlowByJson} />
       </div>
     </div>
   );

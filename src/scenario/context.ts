@@ -16,7 +16,7 @@ export interface ScenarioActions {
   /** Adds an edge, unless it exists already. */
   addEdge: (edge: ConfigEdge) => void;
   removeEntities: (nodeIds: string[], edgeIds: string[]) => void;
-  /** Replaces the whole configuration (load, reset, switch scenario) and its issues. */
+  /** Replaces the whole configuration (load, switch scenario) and its issues. */
   replaceConfig: (config: ScenarioConfig, issues?: Issues) => void;
   setIssues: (issues: Issues) => void;
 }
